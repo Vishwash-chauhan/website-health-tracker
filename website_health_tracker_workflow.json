@@ -1,0 +1,169 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "24d819d9-d08e-4e77-a5b7-e52b55a0871b",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "id": "94287919-011b-4a8b-b696-9c2f56883d20",
+      "name": "Schedule Trigger (Daily 00:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -224,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const websites = [\n  {\n    name: 'Little Jalebis',\n    url: 'https://littlejalebis.com/'\n  },\n  {\n    name: 'Dahi Cheeni Catering',\n    url: 'https://dahicheenicatering.com/'\n  },\n  {\n    name: 'BYC Fitness Foundation',\n    url: 'https://bycfitnessfoundation.org/'\n  }\n];\n\nreturn websites.map(site => ({ json: site }));"
+      },
+      "id": "9de6782d-ae67-4d57-8e63-ae5d243b9321",
+      "name": "Define Target Websites",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        16,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "9c6c0613-b428-4af1-b90e-50abe403182e",
+      "name": "Check Website Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        368
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const httpResponses = $input.all();\nconst originalSites = $('Define Target Websites').all();\n\nconst results = [];\nlet anyDown = false;\n\nfor (let i = 0; i < httpResponses.length; i++) {\n  const original = originalSites[i] ? originalSites[i].json : {};\n  const response = httpResponses[i].json;\n  \n  const siteName = original.name || ('Website #' + (i + 1));\n  const siteUrl = original.url || 'Unknown URL';\n  \n  // Check status code\n  const statusCode = response.statusCode || (response.error ? 'ERROR' : 500);\n  const isUp = typeof statusCode === 'number' && statusCode >= 200 && statusCode < 400;\n  \n  const status = isUp ? 'UP' : 'DOWN';\n  if (!isUp) {\n    anyDown = true;\n  }\n  \n  let details = '';\n  if (isUp) {\n    details = `HTTP ${statusCode} OK - Operating normally`;\n  } else if (response.error) {\n    details = `Error: ${response.error.message || 'Connection failure / Timeout'}`;\n  } else {\n    details = `HTTP ${statusCode} - Non-OK Status Code`;\n  }\n  \n  results.push({\n    name: siteName,\n    url: siteUrl,\n    status: status,\n    statusCode: statusCode,\n    details: details\n  });\n}\n\nconst overallStatus = anyDown ? '⚠️ ISSUES DETECTED (SITE DOWN)' : '✅ ALL WEBSITES ONLINE';\nconst timestamp = new Date().toUTCString();\nconst subject = `[Website Monitor] ${overallStatus} - ${timestamp}`;\n\nconst rowsHtml = results.map(r => {\n  const isUp = r.status === 'UP';\n  const badgeBg = isUp ? '#10B981' : '#EF4444';\n  const badgeText = isUp ? 'ONLINE' : 'OFFLINE';\n  const rowBg = isUp ? '#FFFFFF' : '#FEF2F2';\n  \n  return `\n    <tr style=\"background-color: ${rowBg}; border-bottom: 1px solid #E5E7EB;\">\n      <td style=\"padding: 12px 16px; font-weight: 600; color: #111827;\">${r.name}</td>\n      <td style=\"padding: 12px 16px;\"><a href=\"${r.url}\" target=\"_blank\" style=\"color: #2563EB; text-decoration: none;\">${r.url}</a></td>\n      <td style=\"padding: 12px 16px;\">\n        <span style=\"background-color: ${badgeBg}; color: #FFFFFF; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 700; display: inline-block;\">\n          ${badgeText} (${r.statusCode})\n        </span>\n      </td>\n      <td style=\"padding: 12px 16px; color: #4B5563; font-size: 14px;\">${r.details}</td>\n    </tr>\n  `;\n}).join('');\n\nconst htmlBody = `\n<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n</head>\n<body style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background-color: #F3F4F6; margin: 0; padding: 20px;\">\n  <div style=\"max-width: 650px; margin: 0 auto; background-color: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);\">\n    <div style=\"background-color: ${anyDown ? '#DC2626' : '#059669'}; color: #FFFFFF; padding: 24px; text-align: center;\">\n      <h1 style=\"margin: 0; font-size: 20px; font-weight: 700;\">Website Health Status Report</h1>\n      <p style=\"margin: 6px 0 0 0; opacity: 0.9; font-size: 14px;\">${overallStatus}</p>\n    </div>\n    <div style=\"padding: 24px;\">\n      <table style=\"width: 100%; border-collapse: collapse; text-align: left;\">\n        <thead>\n          <tr>\n            <th style=\"background-color: #F9FAFB; padding: 12px 16px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #6B7280; border-bottom: 1px solid #E5E7EB;\">Website</th>\n            <th style=\"background-color: #F9FAFB; padding: 12px 16px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #6B7280; border-bottom: 1px solid #E5E7EB;\">URL</th>\n            <th style=\"background-color: #F9FAFB; padding: 12px 16px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #6B7280; border-bottom: 1px solid #E5E7EB;\">Status</th>\n            <th style=\"background-color: #F9FAFB; padding: 12px 16px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #6B7280; border-bottom: 1px solid #E5E7EB;\">Details</th>\n          </tr>\n        </thead>\n        <tbody>\n          ${rowsHtml}\n        </tbody>\n      </table>\n    </div>\n    <div style=\"background-color: #F9FAFB; padding: 16px; text-align: center; font-size: 12px; color: #9CA3AF; border-top: 1px solid #E5E7EB;\">\n      Automated Health Check • ${timestamp}\n    </div>\n  </div>\n</body>\n</html>\n`;\n\nreturn [{\n  json: {\n    subject,\n    htmlBody,\n    anyDown,\n    totalChecked: results.length,\n    results\n  }\n}];"
+      },
+      "id": "5928f170-d513-4364-9c59-76b1e5ea3aad",
+      "name": "Format Email & Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "vishwash.maitreya@gmail.com",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.htmlBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        368
+      ],
+      "id": "bfc22907-560d-4ca5-b141-ea24aa416467",
+      "name": "Send a message",
+      "webhookId": "31d03a3f-50a3-4c19-a78c-4cd5dcf9fd36",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XoapNT44BuU0a6VO",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Define Target Websites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger (Daily 00:00)": {
+      "main": [
+        [
+          {
+            "node": "Define Target Websites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Define Target Websites": {
+      "main": [
+        [
+          {
+            "node": "Check Website Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Website Status": {
+      "main": [
+        [
+          {
+            "node": "Format Email & Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Email & Summary": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "684990e9b4e8bebc99a7379fc12d6d1a399bc096a6c2624c877826619ea84a0b"
+  }
+}
