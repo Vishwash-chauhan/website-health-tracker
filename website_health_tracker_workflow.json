@@ -30,7 +30,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const websites = [\n  {\n    name: 'Little Jalebis',\n    url: 'https://littlejalebis.com/'\n  },\n  {\n    name: 'Dahi Cheeni Catering',\n    url: 'https://dahicheenicatering.com/'\n  },\n  {\n    name: 'BYC Fitness Foundation',\n    url: 'https://bycfitnessfoundation.org/'\n  }\n];\n\nreturn websites.map(site => ({ json: site }));"
+        "jsCode": "const websites = [\n  {\n    name: 'Little Jalebis',\n    url: 'https://littlejalebis.com/'\n  },\n  {\n    name: 'Dahi Cheeni Catering',\n    url: 'https://dahicheenicatering.com/'\n  },\n  {\n    name: 'BYC Fitness Foundation',\n    url: 'https://bycfitnessfoundation.org/'\n  },\n  {\n    name: 'DC Quotations',\n    url: 'https://dcquotations.littlejalebis.com/'\n  },\n  {\n    name: 'LJ Quotations',\n    url: 'https://ljquotations.littlejalebis.com/'\n  }\n];\n\nreturn websites.map(site => ({ json: site }));"
       },
       "id": "9de6782d-ae67-4d57-8e63-ae5d243b9321",
       "name": "Define Target Websites",

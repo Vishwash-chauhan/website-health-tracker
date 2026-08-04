@@ -9,6 +9,8 @@ Automated n8n workflow designed for **n8n v1.121.3** to monitor website uptime, 
 1. **Little Jalebis** — `https://littlejalebis.com/`
 2. **Dahi Cheeni Catering** — `https://dahicheenicatering.com/`
 3. **BYC Fitness Foundation** — `https://bycfitnessfoundation.org/`
+4. **DC Quotations** — `https://dcquotations.littlejalebis.com/`
+5. **LJ Quotations** — `https://ljquotations.littlejalebis.com/`
 
 ---
 
