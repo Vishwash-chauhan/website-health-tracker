@@ -1,17 +1,6 @@
 {
   "nodes": [
     {
-      "parameters": {},
-      "id": "24d819d9-d08e-4e77-a5b7-e52b55a0871b",
-      "name": "When clicking 'Test workflow'",
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        -224,
-        272
-      ]
-    },
-    {
       "parameters": {
         "rule": {
           "interval": [
@@ -19,26 +8,26 @@
           ]
         }
       },
-      "id": "94287919-011b-4a8b-b696-9c2f56883d20",
-      "name": "Schedule Trigger (Daily 00:00)",
+      "id": "8550aa78-d9ba-49d4-8451-5ed251551e02",
+      "name": "Schedule Trigger (Daily 00:00)1",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -224,
-        464
+        16,
+        -320
       ]
     },
     {
       "parameters": {
         "jsCode": "const websites = [\n  {\n    name: 'Little Jalebis',\n    url: 'https://littlejalebis.com/'\n  },\n  {\n    name: 'Dahi Cheeni Catering',\n    url: 'https://dahicheenicatering.com/'\n  },\n  {\n    name: 'BYC Fitness Foundation',\n    url: 'https://bycfitnessfoundation.org/'\n  },\n  {\n    name: 'DC Quotations',\n    url: 'https://dcquotations.littlejalebis.com/'\n  },\n  {\n    name: 'LJ Quotations',\n    url: 'https://ljquotations.littlejalebis.com/'\n  }\n];\n\nreturn websites.map(site => ({ json: site }));"
       },
-      "id": "9de6782d-ae67-4d57-8e63-ae5d243b9321",
-      "name": "Define Target Websites",
+      "id": "f1be510f-4e8a-4e7b-a102-fd9838ff4b24",
+      "name": "Define Target Websites1",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        16,
-        368
+        256,
+        -416
       ]
     },
     {
@@ -56,45 +45,44 @@
           "timeout": 10000
         }
       },
-      "id": "9c6c0613-b428-4af1-b90e-50abe403182e",
-      "name": "Check Website Status",
+      "id": "252f7fac-49de-4a36-b1cf-bc694e1e4114",
+      "name": "Check Website Status1",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        240,
-        368
+        480,
+        -416
       ],
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "const httpResponses = $input.all();\nconst originalSites = $('Define Target Websites').all();\n\nconst results = [];\nlet anyDown = false;\n\nfor (let i = 0; i < httpResponses.length; i++) {\n  const original = originalSites[i] ? originalSites[i].json : {};\n  const response = httpResponses[i].json;\n  \n  const siteName = original.name || ('Website #' + (i + 1));\n  const siteUrl = original.url || 'Unknown URL';\n  \n  // Check status code\n  const statusCode = response.statusCode || (response.error ? 'ERROR' : 500);\n  const isUp = typeof statusCode === 'number' && statusCode >= 200 && statusCode < 400;\n  \n  const status = isUp ? 'UP' : 'DOWN';\n  if (!isUp) {\n    anyDown = true;\n  }\n  \n  let details = '';\n  if (isUp) {\n    details = `HTTP ${statusCode} OK - Operating normally`;\n  } else if (response.error) {\n    details = `Error: ${response.error.message || 'Connection failure / Timeout'}`;\n  } else {\n    details = `HTTP ${statusCode} - Non-OK Status Code`;\n  }\n  \n  results.push({\n    name: siteName,\n    url: siteUrl,\n    status: status,\n    statusCode: statusCode,\n    details: details\n  });\n}\n\nconst overallStatus = anyDown ? '⚠️ ISSUES DETECTED (SITE DOWN)' : '✅ ALL WEBSITES ONLINE';\nconst timestamp = new Date().toUTCString();\nconst subject = `[Website Monitor] ${overallStatus} - ${timestamp}`;\n\nconst rowsHtml = results.map(r => {\n  const isUp = r.status === 'UP';\n  const badgeBg = isUp ? '#10B981' : '#EF4444';\n  const badgeText = isUp ? 'ONLINE' : 'OFFLINE';\n  const rowBg = isUp ? '#FFFFFF' : '#FEF2F2';\n  \n  return `\n    <tr style=\"background-color: ${rowBg}; border-bottom: 1px solid #E5E7EB;\">\n      <td style=\"padding: 12px 16px; font-weight: 600; color: #111827;\">${r.name}</td>\n      <td style=\"padding: 12px 16px;\"><a href=\"${r.url}\" target=\"_blank\" style=\"color: #2563EB; text-decoration: none;\">${r.url}</a></td>\n      <td style=\"padding: 12px 16px;\">\n        <span style=\"background-color: ${badgeBg}; color: #FFFFFF; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 700; display: inline-block;\">\n          ${badgeText} (${r.statusCode})\n        </span>\n      </td>\n      <td style=\"padding: 12px 16px; color: #4B5563; font-size: 14px;\">${r.details}</td>\n    </tr>\n  `;\n}).join('');\n\nconst htmlBody = `\n<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n</head>\n<body style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background-color: #F3F4F6; margin: 0; padding: 20px;\">\n  <div style=\"max-width: 650px; margin: 0 auto; background-color: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);\">\n    <div style=\"background-color: ${anyDown ? '#DC2626' : '#059669'}; color: #FFFFFF; padding: 24px; text-align: center;\">\n      <h1 style=\"margin: 0; font-size: 20px; font-weight: 700;\">Website Health Status Report</h1>\n      <p style=\"margin: 6px 0 0 0; opacity: 0.9; font-size: 14px;\">${overallStatus}</p>\n    </div>\n    <div style=\"padding: 24px;\">\n      <table style=\"width: 100%; border-collapse: collapse; text-align: left;\">\n        <thead>\n          <tr>\n            <th style=\"background-color: #F9FAFB; padding: 12px 16px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #6B7280; border-bottom: 1px solid #E5E7EB;\">Website</th>\n            <th style=\"background-color: #F9FAFB; padding: 12px 16px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #6B7280; border-bottom: 1px solid #E5E7EB;\">URL</th>\n            <th style=\"background-color: #F9FAFB; padding: 12px 16px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #6B7280; border-bottom: 1px solid #E5E7EB;\">Status</th>\n            <th style=\"background-color: #F9FAFB; padding: 12px 16px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #6B7280; border-bottom: 1px solid #E5E7EB;\">Details</th>\n          </tr>\n        </thead>\n        <tbody>\n          ${rowsHtml}\n        </tbody>\n      </table>\n    </div>\n    <div style=\"background-color: #F9FAFB; padding: 16px; text-align: center; font-size: 12px; color: #9CA3AF; border-top: 1px solid #E5E7EB;\">\n      Automated Health Check • ${timestamp}\n    </div>\n  </div>\n</body>\n</html>\n`;\n\nreturn [{\n  json: {\n    subject,\n    htmlBody,\n    anyDown,\n    totalChecked: results.length,\n    results\n  }\n}];"
+        "jsCode": "const httpResponses = $input.all();\nconst originalSites = $('Define Target Websites1').all();\n\nconst results = [];\nlet anyDown = false;\n\nfor (let i = 0; i < httpResponses.length; i++) {\n  const original = originalSites[i] ? originalSites[i].json : {};\n  const response = httpResponses[i].json;\n  \n  const siteName = original.name || ('Website #' + (i + 1));\n  const siteUrl = original.url || 'Unknown URL';\n  \n  // Check status code\n  const statusCode = response.statusCode || (response.error ? 'ERROR' : 500);\n  const isUp = typeof statusCode === 'number' && statusCode >= 200 && statusCode < 400;\n  \n  const status = isUp ? 'UP' : 'DOWN';\n  if (!isUp) {\n    anyDown = true;\n  }\n  \n  let details = '';\n  if (isUp) {\n    details = `HTTP ${statusCode} OK - Operating normally`;\n  } else if (response.error) {\n    details = `Error: ${response.error.message || 'Connection failure / Timeout'}`;\n  } else {\n    details = `HTTP ${statusCode} - Non-OK Status Code`;\n  }\n  \n  results.push({\n    name: siteName,\n    url: siteUrl,\n    status: status,\n    statusCode: statusCode,\n    details: details\n  });\n}\n\nconst overallStatus = anyDown ? '⚠️ ISSUES DETECTED (SITE DOWN)' : '✅ ALL WEBSITES ONLINE';\nconst timestamp = new Date().toUTCString();\nconst subject = `[Website Monitor] ${overallStatus} - ${timestamp}`;\n\nconst cardsHtml = results.map(r => {\n  const isUp = r.status === 'UP';\n  const badgeBg = isUp ? '#10B981' : '#EF4444';\n  const badgeText = isUp ? 'ONLINE' : 'OFFLINE';\n  const cardBg = isUp ? '#FFFFFF' : '#FEF2F2';\n  const borderColor = isUp ? '#E5E7EB' : '#FECACA';\n  const accentBorder = isUp ? '#10B981' : '#EF4444';\n  \n  return `\n    <div style=\"background-color: ${cardBg}; border: 1px solid ${borderColor}; border-left: 4px solid ${accentBorder}; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px;\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse: collapse;\">\n        <tr>\n          <td style=\"font-weight: 700; font-size: 16px; color: #111827; padding-right: 8px; vertical-align: middle;\">\n            ${r.name}\n          </td>\n          <td align=\"right\" style=\"vertical-align: middle; white-space: nowrap;\">\n            <span style=\"background-color: ${badgeBg}; color: #FFFFFF; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; display: inline-block; letter-spacing: 0.3px;\">\n              ${badgeText} (${r.statusCode})\n            </span>\n          </td>\n        </tr>\n      </table>\n      <div style=\"margin-top: 6px; word-break: break-all;\">\n        <a href=\"${r.url}\" target=\"_blank\" style=\"color: #2563EB; text-decoration: none; font-size: 13px;\">${r.url}</a>\n      </div>\n      <div style=\"margin-top: 6px; color: #4B5563; font-size: 13px; line-height: 1.4;\">\n        ${r.details}\n      </div>\n    </div>\n  `;\n}).join('');\n\nconst htmlBody = `\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <style>\n    @media only screen and (max-width: 480px) {\n      .email-wrapper { padding: 8px !important; }\n      .email-header { padding: 18px 14px !important; }\n      .email-content { padding: 14px 12px 6px 12px !important; }\n    }\n  </style>\n</head>\n<body style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background-color: #F3F4F6; margin: 0; padding: 0; -webkit-text-size-adjust: 100%;\">\n  <div class=\"email-wrapper\" style=\"padding: 16px 10px;\">\n    <div style=\"max-width: 600px; margin: 0 auto; background-color: #FFFFFF; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);\">\n      <div class=\"email-header\" style=\"background-color: ${anyDown ? '#DC2626' : '#059669'}; color: #FFFFFF; padding: 22px 16px; text-align: center;\">\n        <h1 style=\"margin: 0; font-size: 19px; font-weight: 700; line-height: 1.3;\">Website Health Status Report</h1>\n        <p style=\"margin: 6px 0 0 0; opacity: 0.95; font-size: 14px; font-weight: 500;\">${overallStatus}</p>\n      </div>\n      <div class=\"email-content\" style=\"padding: 16px 16px 8px 16px;\">\n        ${cardsHtml}\n      </div>\n      <div style=\"background-color: #F9FAFB; padding: 14px 16px; text-align: center; font-size: 12px; color: #6B7280; border-top: 1px solid #E5E7EB; line-height: 1.5;\">\n        Automated Health Check<br>${timestamp}\n      </div>\n    </div>\n  </div>\n</body>\n</html>\n`;\n\nreturn [{\n  json: {\n    subject,\n    htmlBody,\n    anyDown,\n    totalChecked: results.length,\n    results\n  }\n}];"
       },
-      "id": "5928f170-d513-4364-9c59-76b1e5ea3aad",
-      "name": "Format Email & Summary",
+      "id": "3b7b4357-36e6-42d7-8a3d-17c863c5948c",
+      "name": "Format Email & Summary1",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        464,
-        368
+        704,
+        -416
       ]
     },
     {
       "parameters": {
-        "sendTo": "vishwash.maitreya@gmail.com",
+        "sendTo": "vishwashchauhan77@gmail.com",
         "subject": "={{ $json.subject }}",
-        "emailType": "html",
         "message": "={{ $json.htmlBody }}",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        672,
-        368
+        912,
+        -416
       ],
-      "id": "bfc22907-560d-4ca5-b141-ea24aa416467",
-      "name": "Send a message",
+      "id": "f9be41b6-1768-4d31-b68b-ef08ec08f61f",
+      "name": "Send a message1",
       "webhookId": "31d03a3f-50a3-4c19-a78c-4cd5dcf9fd36",
       "credentials": {
         "gmailOAuth2": {
@@ -102,58 +90,69 @@
           "name": "Gmail account 2"
         }
       }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -528
+      ],
+      "id": "ee9793fc-2813-4b69-bbca-96afa28f97b2",
+      "name": "When clicking ‘Execute workflow’"
     }
   ],
   "connections": {
-    "When clicking 'Test workflow'": {
+    "Schedule Trigger (Daily 00:00)1": {
       "main": [
         [
           {
-            "node": "Define Target Websites",
+            "node": "Define Target Websites1",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Schedule Trigger (Daily 00:00)": {
+    "Define Target Websites1": {
       "main": [
         [
           {
-            "node": "Define Target Websites",
+            "node": "Check Website Status1",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Define Target Websites": {
+    "Check Website Status1": {
       "main": [
         [
           {
-            "node": "Check Website Status",
+            "node": "Format Email & Summary1",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Check Website Status": {
+    "Format Email & Summary1": {
       "main": [
         [
           {
-            "node": "Format Email & Summary",
+            "node": "Send a message1",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format Email & Summary": {
+    "When clicking ‘Execute workflow’": {
       "main": [
         [
           {
-            "node": "Send a message",
+            "node": "Define Target Websites1",
             "type": "main",
             "index": 0
           }
